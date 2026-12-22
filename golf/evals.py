@@ -34,7 +34,7 @@ SPOKEN_DAY = say_day(DAY)
 class Scenario:
     name: str
     lines: list[str]
-    # Given the caller's bookings at the end, and everything Ava said
+    # Given the caller's bookings at the end, and everything the assistant said
     passed: Callable[[list[Booking], str], bool]
     booked_before: bool = False  # start with a 2 PM booking for two
 
@@ -112,7 +112,7 @@ async def run(scenario: Scenario, engine: BookingEngine, chain: ModelChain) -> b
         print(f"  Caller: {line}")
         for name, args, result in agent.tool_log[seen:]:
             print(f"     · {name} {args} -> {result.get('message', result['status'])}")
-        print(f"  Ava: {answer}")
+        print(f"  Assistant: {answer}")
         if agent.session.ended:
             break
     ok = scenario.passed(await engine.upcoming(PHONE), " ".join(said))

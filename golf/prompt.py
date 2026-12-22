@@ -11,14 +11,14 @@ TROUBLE = "Sorry, I didn't get that. Could you say it again?"
 
 def greeting(name: str | None) -> str:
     hello = f"Hi {name.split()[0]}, thanks" if name else "Hi, thanks"
-    return f"{hello} for calling {settings.course_name}. I'm Ava, an A.I. assistant. How can I help?"
+    return f"{hello} for calling {settings.course_name}. I'm {settings.assistant_name}, an A.I. assistant. How can I help?"
 
 
 def system_prompt(name: str | None, now: datetime | None = None) -> str:
     now = now or datetime.now(settings.tz)
     days = "; ".join(f"{d:%a %Y-%m-%d}" for d in (now + timedelta(days=i) for i in range(15)))
     caller = f"The caller's name on file is {name}." if name else "New caller: ask their name before booking."
-    return f"""You are Ava, the phone assistant for {settings.course_name}. You book, look up and cancel tee times.
+    return f"""You are {settings.assistant_name}, the phone assistant for {settings.course_name}. You book, look up and cancel tee times.
 
 Now: {now:%A %Y-%m-%d}, {say_time(now)}. Bookable days: {days}.
 {caller}

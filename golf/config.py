@@ -21,6 +21,7 @@ class Settings:
 
     # The course (fictional)
     course_name: str = field(default_factory=lambda: _env("COURSE_NAME", "Fairway Golf Club"))
+    assistant_name: str = field(default_factory=lambda: _env("ASSISTANT_NAME", "Riley"))
     tz: ZoneInfo = field(default_factory=lambda: ZoneInfo(_env("COURSE_TZ", "Asia/Kolkata")))
     currency: str = field(default_factory=lambda: _env("COURSE_CURRENCY", "dollars"))
 

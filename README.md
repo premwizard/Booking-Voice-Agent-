@@ -1,97 +1,44 @@
-# Tee Time Voice Agent: book golf by phone
+# ⛳ Tee Time Voice Agent
 
-Call a phone number and talk to Ava, who finds, books, lists and cancels tee times at a
-fictional golf course.
+**An AI phone assistant that books golf tee times.**
 
-[ABOUT.md](ABOUT.md) covers the full tech stack, why this exists and how it compares with the main
-voice project.
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![Pipecat](https://img.shields.io/badge/Voice-Pipecat-6C47FF)
+![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 
-| Part | Tool |
+## What is this project?
+
+Call a phone number and talk to Riley, an AI assistant for a fictional golf course. In a normal
+conversation, Riley can:
+
+- 🔎 find open tee times
+- 📅 book a slot
+- 📋 look up your bookings
+- ❌ cancel a booking
+
+> **You:** I'd like a tee time for two around eight in the morning.
+> <br>**Riley:** I have 8 AM for 50 dollars each. What name is it under?
+
+## Why this project?
+
+Many voice agents are built on hosted platforms that hide how a call really works. This project
+builds the call handling in open Python code, so you can see and change each step: listening,
+deciding when the caller has finished, thinking, and speaking.
+
+It is also a safe place to experiment. Speech runs locally, the language model uses a free tier,
+and the golf course is made up, so a mistake never affects a real customer.
+
+## What problem does it solve?
+
+**For golf courses:** staff can't always pick up the phone, and a missed call can be a missed
+booking. A voice agent can answer and handle routine bookings and cancellations.
+
+**For voice AI:** language models can make things up or act too soon, which is risky when they
+take bookings. Here the model does the talking, but the code decides what is allowed:
+
+| Problem | How it is solved |
 |---|---|
-| Phone line | Telnyx number and ngrok |
-| Speech to text | Whisper `small.en`, on this Mac |
-| Thinking | Groq free tier, falling back across three models |
-| Text to speech | Piper, on this Mac |
-| Database | Local Postgres (`tee_time_agent`) |
-
-It needs an Apple Silicon Mac, Postgres, [uv](https://docs.astral.sh/uv/) and ngrok.
-
-## Take phone calls
-
-1. Start the server and wait for "Ready for calls":
-
-       uv run python -m golf.dev
-
-   This restarts the server by itself; see [Auto-restart](#auto-restart).
-
-2. In a second terminal, open the tunnel:
-
-       ngrok http 8000
-
-3. In the [Telnyx portal](https://portal.telnyx.com/#/call-control/texml), open your TeXML
-   application (or create one), set the webhook URL to `https://<your ngrok address>/texml`
-   with method POST, and assign your number to it.
-4. Call the number.
-
-Set `TELNYX_PUBLIC_KEY` in `.env` before leaving the tunnel open. Without it, anyone who finds
-the address can start calls and use up your Groq quota.
-
-## Auto-restart
-
-`golf.dev` runs the server and restarts it when:
-
-- you save a change to `.env` or to a `.py` or `.sql` file in `golf/`
-- the server crashes after running for at least a minute
-
-It waits for any call to finish before restarting for a change. If you save a syntax error, it
-keeps the working server running and tells you what to fix. Stop everything with Ctrl+C.
-
-ngrok can stay open the whole time. A new table added to
-`golf/schema.sql` is created on restart, but changes to an existing table are not applied; do
-those by hand in Postgres. To run without auto-restart, use `uv run python -m golf.server`.
-
-## See what happened
-
-    uv run python -m golf.calls        # recent calls, bookings, average reply time
-    uv run python -m golf.calls 12     # full transcript of call 12, with tools and timings
-
-## How it works
-
-    caller -> Telnyx -> ngrok -> server.py -> voice.py
-                                               Whisper -> model -> Piper
-                                                            |
-                                                         tools.py -> booking.py -> Postgres
-
-| File | Job |
-|---|---|
-| `golf/booking.py` | The booking rules. Plain Python and SQL, no AI. |
-| `golf/tools.py` | What the model may do, and the "caller must answer first" check. |
-| `golf/prompt.py` | How Ava behaves and speaks. |
-| `golf/llm.py` | The chain of free models. |
-| `golf/speech.py` | Checks and tidies every model reply before it is spoken. |
-| `golf/voice.py` | One phone call, from audio in to audio out. |
-| `golf/server.py` | The Telnyx webhook and audio stream. |
-| `golf/dev.py` | Runs the server and restarts it when files change. |
-| `golf/chat.py`, `golf/calls.py`, `golf/evals.py` | Typing to Ava, call log, scoring. |
-
-The model decides what to say and which tool to use. The code decides what is allowed:
-
-- **Nothing is booked before the caller answers.** `prepare_booking` only prepares. `confirm`
-  refuses to run until the caller has spoken again. Judging whether they said yes is the model's job.
-- **Details and codes are never made up.** The read-back and the booking code are spoken from the
-  database, not written by the model.
-- **Broken replies are never spoken.** If a model answers with junk, the next model is asked.
-- **A slot can't be oversold.** Booking locks the slot, even with two calls at once.
-- **A repeated "yes" can't book twice.** The database allows one live booking per caller per slot.
-- **Callers only see their own bookings,** matched by caller ID. Caller ID can be faked, so add
-  a stronger check before using this for anything real.
-
-## Tests
-
-    uv run pytest -n 3 --ignore tests/test_phone_call.py    # quick: rules, tools, webhook, restarts
-    uv run pytest tests/test_phone_call.py                  # real speech calls, scripted model
-    uv run python -m golf.evals                             # the real model; uses Groq quota
-
-Run the phone tests with nothing heavy alongside, or the reply-time check can fail: they play audio in real time.
-
-Piper is GPL-3.0. That is fine for running this yourself, but check it before distributing the app.
+| Booking before the caller agrees | The code won't confirm until the caller has replied to the read-back |
+| Made-up booking details | The read-back and booking code come from the database, not the model |
+| Two callers taking the same spot | The slot is locked while it is being booked |
+| A model failing mid-call | The next model in the chain takes over |

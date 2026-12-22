@@ -5,6 +5,7 @@ import json
 
 from golf import calls, db
 from golf.booking import BookingEngine
+from golf.config import settings
 from golf.llm import ModelChain, NoModelAvailable
 from golf.prompt import GOODBYE, greeting, system_prompt
 from golf.tools import TOOLS, CallSession, count_turns
@@ -64,7 +65,7 @@ async def main() -> None:
     engine, phone = BookingEngine(pool), "+15550100"
     call_id = await calls.start_call(pool, "text", phone)
     agent = TextAgent(chain, CallSession(engine, phone, call_id), await engine.customer_name(phone))
-    print(f"Ava: {agent.messages[-1]['content']}\n(ctrl-D to quit)")
+    print(f"{settings.assistant_name}: {agent.messages[-1]['content']}\n(ctrl-D to quit)")
     try:
         while not agent.session.ended:
             text = (await asyncio.to_thread(input, "You: ")).strip()
@@ -80,7 +81,7 @@ async def main() -> None:
                 print(f"   · {name} {args} -> {result['status']}")
                 await calls.log(pool, call_id, "tool", name=name, args=args, result=result)
             await calls.log(pool, call_id, "agent", text=answer)
-            print(f"Ava: {answer}")
+            print(f"{settings.assistant_name}: {answer}")
     except (EOFError, KeyboardInterrupt):
         print()
     finally:
