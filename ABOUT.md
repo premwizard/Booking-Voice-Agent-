@@ -1,6 +1,6 @@
 # About this project
 
-Avava Golf is a phone agent that finds, books, lists and cancels tee times. It is a small,
+Tee Time Voice Agent is a phone agent that finds, books, lists and cancels tee times. It is a small,
 from-scratch version of the idea behind our main voice project, built to run on one Mac with
 free tools.
 

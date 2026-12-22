@@ -124,7 +124,7 @@ async def main() -> int:
     wanted = sys.argv[1].lower() if len(sys.argv) > 1 else ""
     scenarios = [s for s in SCENARIOS if wanted in s.name]
     chain = ModelChain(max_wait_secs=60)  # nobody is on the line, so wait out rate limits
-    name = f"avava_eval_{uuid.uuid4().hex[:8]}"
+    name = f"tee_time_eval_{uuid.uuid4().hex[:8]}"
     parts = urlsplit(settings.database_url)
     pool = await db.connect(urlunsplit(parts._replace(path=f"/{name}")))
     try:

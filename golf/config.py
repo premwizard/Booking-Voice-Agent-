@@ -16,11 +16,11 @@ def _env(name: str, default: str = "") -> str:
 @dataclass(frozen=True)
 class Settings:
     database_url: str = field(
-        default_factory=lambda: _env("DATABASE_URL", "postgresql://localhost:5432/avava_golf")
+        default_factory=lambda: _env("DATABASE_URL", "postgresql://localhost:5432/tee_time_agent")
     )
 
     # The course (fictional)
-    course_name: str = field(default_factory=lambda: _env("COURSE_NAME", "Avava Golf Club"))
+    course_name: str = field(default_factory=lambda: _env("COURSE_NAME", "Fairway Golf Club"))
     tz: ZoneInfo = field(default_factory=lambda: ZoneInfo(_env("COURSE_TZ", "Asia/Kolkata")))
     currency: str = field(default_factory=lambda: _env("COURSE_CURRENCY", "dollars"))
 

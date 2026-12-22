@@ -1,5 +1,5 @@
 [project]
-name = "avava-golf"
+name = "tee-time-voice-agent"
 version = "0.1.0"
 description = "A voice agent that books golf tee times over the phone."
 requires-python = ">=3.11,<3.13"

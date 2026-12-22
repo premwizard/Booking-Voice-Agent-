@@ -14,7 +14,7 @@ ADMIN_URL = os.getenv("TEST_ADMIN_URL", "postgresql://localhost:5432/postgres")
 
 @pytest.fixture
 def db_url():
-    return f"{ADMIN_URL.rsplit('/', 1)[0]}/avava_test_{uuid.uuid4().hex[:12]}"
+    return f"{ADMIN_URL.rsplit('/', 1)[0]}/tee_time_test_{uuid.uuid4().hex[:12]}"
 
 
 @pytest.fixture

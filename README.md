@@ -1,4 +1,4 @@
-# Avava Golf: book a tee time by phone
+# Tee Time Voice Agent: book golf by phone
 
 Call a phone number and talk to Ava, who finds, books, lists and cancels tee times at a
 fictional golf course.
@@ -6,27 +6,15 @@ fictional golf course.
 [ABOUT.md](ABOUT.md) covers the full tech stack, why this exists and how it compares with the main
 voice project.
 
-| Part | Tool | Cost |
-|---|---|---|
-| Phone line | Telnyx number and ngrok | Telnyx's normal number and per-minute charges |
-| Speech to text | Whisper `small.en`, on this Mac | free, no limits |
-| Thinking | Groq free tier, falling back across three models | free, about 100 requests a day per model |
-| Text to speech | Piper, on this Mac | free, no limits |
-| Database | Local Postgres (`avava_golf`) | free |
+| Part | Tool |
+|---|---|
+| Phone line | Telnyx number and ngrok |
+| Speech to text | Whisper `small.en`, on this Mac |
+| Thinking | Groq free tier, falling back across three models |
+| Text to speech | Piper, on this Mac |
+| Database | Local Postgres (`tee_time_agent`) |
 
 It needs an Apple Silicon Mac, Postgres, [uv](https://docs.astral.sh/uv/) and ngrok.
-
-## Set up
-
-1. Put a free [Groq key](https://console.groq.com/keys) in `.env` as `GROQ_API_KEY`.
-2. Create the database and two weeks of tee times:
-
-       uv sync
-       uv run python -m golf.db
-
-3. Try it by typing first:
-
-       uv run python -m golf.chat
 
 ## Take phone calls
 
