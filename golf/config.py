@@ -43,6 +43,7 @@ class Settings:
     telnyx_public_key: str = field(default_factory=lambda: _env("TELNYX_PUBLIC_KEY"))
     public_host: str = field(default_factory=lambda: _env("PUBLIC_HOST"))
     port: int = field(default_factory=lambda: int(_env("PORT", "8000")))
+    web_port: int = field(default_factory=lambda: int(_env("WEB_PORT", "8080")))
     max_calls: int = field(default_factory=lambda: int(_env("MAX_CALLS", "2")))
     max_call_secs: int = field(default_factory=lambda: int(_env("MAX_CALL_SECS", "600")))
 

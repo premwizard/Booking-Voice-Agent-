@@ -80,6 +80,28 @@ class BookingEngine:
         )
         return sorted((_slot(r) for r in rows), key=lambda s: s.starts_at)
 
+    async def day(self, day: date) -> list[Slot]:
+        """Every slot that day, including full and past ones."""
+        start = datetime.combine(day, time(0), settings.tz)
+        end = datetime.combine(day + timedelta(days=1), time(0), settings.tz)
+        rows = await self.pool.fetch(
+            f"{_SLOTS} WHERE t.starts_at >= $1 AND t.starts_at < $2 ORDER BY t.starts_at", start, end
+        )
+        return [_slot(r) for r in rows]
+
+    async def openings(self, first: date, days: int, players: int) -> list[dict]:
+        """For each day: how many slots there are, and how many still have room for `players`."""
+        start = datetime.combine(first, time(0), settings.tz)
+        end = datetime.combine(first + timedelta(days=days), time(0), settings.tz)
+        rows = await self.pool.fetch(
+            f"""SELECT (starts_at AT TIME ZONE $3)::date AS day, count(*) AS total,
+                       count(*) FILTER (WHERE open_seats >= $4 AND starts_at > now()) AS open
+                FROM ({_SLOTS} WHERE t.starts_at >= $1 AND t.starts_at < $2) s
+                GROUP BY 1 ORDER BY 1""",
+            start, end, settings.tz.key, players,
+        )
+        return [dict(r) for r in rows]
+
     async def get_open_slot(self, starts_at: datetime, players: int) -> Slot:
         """The slot at exactly this time, or a BookingError saying why not."""
         _check_players(players)
